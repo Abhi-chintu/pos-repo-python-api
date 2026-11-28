@@ -3,13 +3,13 @@ replicas: 1
 
 image:
   # Replace with an image accessible to your cluster nodes.
-  repository: your-registry/pos-frontend
-  tag: latest
+  repository: 546055776891.dkr.ecr.ap-south-1.amazonaws.com/pos-frontend 
+  tag: v1.0.0
   pullPolicy: IfNotPresent
 
 service:
-  type: NodePort
-  port: 8080
+  type: LoadBalancer
+  port: 80
   targetPort: 8080
   # Optional: set a NodePort within the cluster's configured range.
   nodePort: null

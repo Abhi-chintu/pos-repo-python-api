@@ -5,8 +5,8 @@ imagePullSecrets: []
 auth:
   replicaCount: 1
   image:
-    repository: your-registry/pos-auth
-    tag: latest
+    repository: 546055776891.dkr.ecr.ap-south-1.amazonaws.com/pos-auth 
+    tag: v1.0.0
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -17,8 +17,8 @@ auth:
 products:
   replicaCount: 1
   image:
-    repository: your-registry/pos-products
-    tag: latest
+    repository: 546055776891.dkr.ecr.ap-south-1.amazonaws.com/pos-products
+    tag: v1.0.0
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -28,9 +28,9 @@ products:
 
 orders:
   replicaCount: 1
-  image:
-    repository: your-registry/pos-orders
-    tag: latest
+  image: 
+    repository: 546055776891.dkr.ecr.ap-south-1.amazonaws.com/pos-orders
+    tag: v1.0.0
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -41,8 +41,8 @@ orders:
 kitchen:
   replicaCount: 1
   image:
-    repository: your-registry/pos-kitchen
-    tag: latest
+    repository: 546055776891.dkr.ecr.ap-south-1.amazonaws.com/pos-kitchen
+    tag: v1.0.0
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP

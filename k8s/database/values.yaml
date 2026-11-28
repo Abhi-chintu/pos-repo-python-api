@@ -6,7 +6,16 @@ image:
   tag: "8.4"
   pullPolicy: IfNotPresent
 
+serviceAccount:
+  # Set to true to create a ServiceAccount; false to use an existing one.
+  create: false
+  # Name of the ServiceAccount to use. If not specified, defaults to chart name.
+  # Leave empty to use the namespace default if create: true.
+  name: pos-sa
+
 database:
+  # Name of the existing Secret containing database credentials.
+  # Create this Secret manually with MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD keys.
   existingSecret: mysql-auth
   keys:
     database: MYSQL_DATABASE
@@ -23,9 +32,7 @@ persistence:
   # StatefulSet creates one claim per pod; changing this name creates a new claim.
   claimTemplateName: mysql-data
   size: 8Gi
-  # Empty uses the cluster's default StorageClass.
-  storageClassName: ""
+  # StorageClass name. Use the class created with EBS CSI driver.
+  storageClassName: aws-ebs
   accessMode: ReadWriteOnce
   mountPath: /var/lib/mysql
-
-
