@@ -21,6 +21,7 @@ services:
       context: ./backend
       target: auth
     environment:
+      UVICORN_PORT: "8000"
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_DATABASE: pos
@@ -46,6 +47,7 @@ services:
       context: ./backend
       target: products
     environment:
+      UVICORN_PORT: "8000"
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_DATABASE: pos
@@ -67,6 +69,7 @@ services:
       context: ./backend
       target: orders
     environment:
+      UVICORN_PORT: "8000"
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_DATABASE: pos
@@ -88,6 +91,7 @@ services:
       context: ./backend
       target: kitchen
     environment:
+      UVICORN_PORT: "8000"
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_DATABASE: pos
