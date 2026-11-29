@@ -105,5 +105,5 @@ This repository is about the python application designed basic pos setup to expl
 
     eksctl delete nodegroup   --cluster=eksCluster   --region=ap-south-1   --name=eks-nodegroup   --disable-eviction
     
-    eksctl delete cluster --name=eksCluster                   --region=ap-south-1
+    eksctl delete cluster --name=eksCluster  --region=ap-south-1
 
