@@ -33,34 +33,72 @@ This repository is about the python application designed basic pos setup to expl
 ## Clean up the credentials file (important for security)
     rm mysql-credentials.env    
 
-## IRSA setup for EBS volume
+## PodIdentity setup for EBS volume (Copy the trust relationship for role)
 
-    eksctl utils associate-iam-oidc-provider \
-    --region ap-south-1 \
-    --cluster eksCluster \
-    --approve
+      {
+      "Version": "2012-10-17",
+      "Statement": [
+          {
+              "Effect": "Allow",
+              "Principal": {
+                  "Service": "pods.eks.amazonaws.com"
+              },
+              "Action": [
+                  "sts:AssumeRole",
+                  "sts:TagSession"
+              ]
+          }
+      ]
+    }
 
-    eksctl create iamserviceaccount \
-    --cluster eksCluster \
-    --namespace kube-system \
-    --name ebs-csi-controller-sa \
-    --override-existing-serviceaccounts \
-    --attach-policy-arn arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy \
-    --approve \
-    --region ap-south-1
+**Attach EBSCSI Driver policy to the role**
 
-## Install the EBS CSI driver addon
+## Now Enable eks-pod-identity-agent addon 
 
-    aws eks create-addon \
-    --cluster-name eksCluster \
-    --addon-name aws-ebs-csi-driver \
-    --service-account-role-arn arn:aws:iam::<ACCOUNT_ID>:role/eksctl-eksdemo-addon-iamserviceaccount-kube-s-Role1-nDrEZYpK9OqN
+    kubectl get pods -n kube-system
+
+Ensure Pod Identity pods are running
+
+## Next we need to enable EBSCSI driver addon
+
+1. Enable addon
+2. Select EKS pod identity
+3. Select the role which you have created on top
 
 ## Create storageclass if not already applied
 
     cd k8s/
 
     kubectl apply -f storage-class.yaml
+
+## Deploying application Load balancer controller
+
+    curl -o iam_policy.json https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v3.6.3/docs/install/iam_policy.json
+
+    aws iam create-policy \
+    --policy-name AWSLoadBalancerControllerIAMPolicy \
+    --policy-document file://iam_policy.json
+
+    eksctl create podidentityassociation \
+    --cluster <cluster-name> \
+    --namespace kube-system \
+    --service-account-name alb-sa \
+    --permission-policy-arns arn:aws:iam::[.replaceable]111122223333:policy/AWSLoadBalancerControllerIAMPolicy \
+    --role-name AmazonEKSLoadBalancerControllerRole \
+    --create-service-account \
+    --region ap-south-1
+
+    helm repo add eks https://aws.github.io/eks-charts
+
+    helm repo update eks
+
+    helm install aws-load-balancer-controller eks/aws-load-balancer-controller \
+    -n kube-system \
+    --set clusterName=<cluster-name> \
+    --set serviceAccount.create=false \
+    --set serviceAccount.name=alb-sa \
+    --version 3.6.3
+                              
 
 ## Deploy applications with helm charts
 
