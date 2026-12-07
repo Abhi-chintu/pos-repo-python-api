@@ -56,6 +56,8 @@ def create_app(config: DatabaseConfig | None = None):
         with connect(app.state.database) as cursor:
             user = insert_user(cursor, fields, "customer")
             set_session(cursor, user["id"], request, response)
+            request.state.actor_id = user["id"]
+            request.state.actor_role = user["role"]
             return user
 
     @app.post("/api/auth/login", response_model=User)
@@ -67,6 +69,8 @@ def create_app(config: DatabaseConfig | None = None):
             if user is None or not valid or not user["active"]:
                 raise HTTPException(401, "Invalid email or password.")
             set_session(cursor, user["id"], request, response)
+            request.state.actor_id = user["id"]
+            request.state.actor_role = user["role"]
             return {key: user[key] for key in ("id", "name", "email", "role", "active")}
 
     @app.get("/api/auth/me", response_model=User)
@@ -78,6 +82,16 @@ def create_app(config: DatabaseConfig | None = None):
         token = request.cookies.get(SESSION_COOKIE)
         if token:
             with connect(app.state.database) as cursor:
+                cursor.execute(
+                    """SELECT u.id, u.role FROM users u
+                       JOIN user_sessions s ON s.user_id = u.id
+                       WHERE s.token_hash = %s""",
+                    (token_hash(token),),
+                )
+                actor = cursor.fetchone()
+                if actor is not None:
+                    request.state.actor_id = actor["id"]
+                    request.state.actor_role = actor["role"]
                 cursor.execute("DELETE FROM user_sessions WHERE token_hash = %s", (token_hash(token),))
         response.delete_cookie(SESSION_COOKIE, path="/api", httponly=True, samesite="lax")
 
