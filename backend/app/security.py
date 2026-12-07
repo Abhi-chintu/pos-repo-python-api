@@ -69,7 +69,10 @@ def current_user(request: Request) -> User:
         user = cursor.fetchone()
     if user is None:
         raise HTTPException(401, "Your session has expired. Please log in again.")
-    return User.model_validate(user)
+    authenticated_user = User.model_validate(user)
+    request.state.actor_id = authenticated_user.id
+    request.state.actor_role = authenticated_user.role
+    return authenticated_user
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
