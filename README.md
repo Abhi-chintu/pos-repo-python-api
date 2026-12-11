@@ -10,6 +10,32 @@ This repository is about the python application designed basic pos setup to expl
   4. EKS cluster
   5. Create ECR repositorties or Docker registry
 
+## To Create EKS cluster, follow below commands on EC2 instance having IAM permission to the instance
+    
+    eksctl create cluster --name=eksCluster\
+                      --region=ap-south-1 \
+                      --zones=ap-south-1a,ap-south-1b \
+    	      --version 1.30 \
+    	      --without-nodegroup		
+    
+    
+    eksctl create nodegroup --cluster=eksCluster \
+                       --region=ap-south-1 \
+                       --name=eks-nodegroup \
+                       --node-type=t2.small \
+                       --nodes=2  \
+                       --nodes-min=2 \
+                       --nodes-max=3 \
+                       --node-volume-size=50 \
+                       --ssh-access \
+                       --ssh-public-key=telcloud \
+                       --managed \
+                       --asg-access \
+                       --external-dns-access \
+                       --full-ecr-access \
+                       --appmesh-access \
+                       --alb-ingress-access
+
 ## Create Namespace
 
     kubectl create namespace pos
