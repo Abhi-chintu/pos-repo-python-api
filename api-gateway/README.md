@@ -1,5 +1,3 @@
-# Implementation of Kong api-gateway in EKS
-
 # Application Architecture – AWS EKS with Kong API Gateway
 
 ## 1. Architecture Overview
